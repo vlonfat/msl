@@ -1,0 +1,93 @@
+---
+- name: MSL Setup
+  hosts: localhost
+  connection: local
+
+  tasks:
+    - name: Check if Docker is available
+      command: docker --version
+      register: docker_check
+      failed_when: docker_check.rc != 0
+
+    - name: Fail if Docker is not available
+      fail:
+        msg: |
+          Docker is not available.
+          Please configure Rancher Desktop first and restart it.
+          Then run this playbook again.
+      when: docker_check.rc != 0
+
+    - name: Create msl folder structure
+      file:
+        path: "{{ item }}"
+        state: directory
+      loop:
+        - "{{ ansible_env.HOME }}/Desktop/msl/workdir"
+        - "{{ ansible_env.HOME }}/Desktop/msl/environnements/venvs"
+        - "{{ ansible_env.HOME }}/Desktop/msl/environnements/pyenv-versions"
+        - "{{ ansible_env.HOME }}/Desktop/msl/environnements/sdkman"
+
+    - name: Add aliases to ~/.zshrc
+      blockinfile:
+        path: "{{ ansible_env.HOME }}/.zshrc"
+        marker: "# {mark} MSL ALIASES"
+        block: |
+          alias mslstart='docker start dev-master && until ssh -o StrictHostKeyChecking=no dev@localhost -p 2222 2>/dev/null; do sleep 0.5; done'
+          alias mslstop='docker stop dev-master'
+          alias mslssh='ssh dev@localhost -p 2222'
+          alias mslrm='docker stop dev-master ; docker rm dev-master'
+          alias mslbuild='docker build -t linux-master ~/Desktop/msl/docker/'
+          alias mslrebuild='docker stop dev-master ; docker rm dev-master ; docker rmi linux-master ; docker build -t linux-master ~/Desktop/msl/docker/'
+          alias mslrun='docker run -d -p 2222:22 \
+            -v ~/Desktop/msl/workdir:/home/dev/workdir \
+            -v ~/Desktop/msl/environnements/venvs:/home/dev/venvs \
+            -v ~/Desktop/msl/environnements/pyenv-versions:/home/dev/.pyenv/versions \
+            -v ~/Desktop/msl/environnements/sdkman:/home/dev/.sdkman/candidates \
+            -v ~/.gitconfig:/home/dev/.gitconfig \
+            -v ~/.ssh:/home/dev/.ssh \
+            --name dev-master linux-master'
+          alias mslsshfix='ssh-keygen -R "[localhost]:2222" && ssh-copy-id -p 2222 dev@localhost'
+
+    - name: Configure SSH for VS Code Remote-SSH
+      blockinfile:
+        path: "{{ ansible_env.HOME }}/.ssh/config"
+        marker: "# {mark} MSL SSH CONFIG"
+        create: yes
+        block: |
+          Host msl
+            HostName localhost
+            Port 2222
+            User dev
+
+    - name: Build Docker image
+      command: docker build -t linux-master {{ ansible_env.HOME }}/Desktop/msl/docker/
+
+    - name: Run container
+      command: >
+        docker run -d -p 2222:22
+        -v {{ ansible_env.HOME }}/Desktop/msl/workdir:/home/dev/workdir
+        -v {{ ansible_env.HOME }}/Desktop/msl/environnements/venvs:/home/dev/venvs
+        -v {{ ansible_env.HOME }}/Desktop/msl/environnements/pyenv-versions:/home/dev/.pyenv/versions
+        -v {{ ansible_env.HOME }}/Desktop/msl/environnements/sdkman:/home/dev/.sdkman/candidates
+        -v {{ ansible_env.HOME }}/.gitconfig:/home/dev/.gitconfig
+        -v {{ ansible_env.HOME }}/.ssh:/home/dev/.ssh
+        --name dev-master linux-master
+
+    - name: Wait for SSH to be ready
+      wait_for:
+        host: localhost
+        port: 2222
+        timeout: 60
+
+    - name: Fix SSH key
+      shell: |
+        ssh-keygen -R "[localhost]:2222"
+        ssh-copy-id -p 2222 -o StrictHostKeyChecking=no dev@localhost
+
+    - name: Done
+      debug:
+        msg: |
+          MSL is ready !
+          
+          Run : mslssh
+          Or connect via VS Code Remote-SSH → msl

@@ -1,0 +1,25 @@
+
+- name: Install Rancher Desktop
+  hosts: localhost
+  connection: local
+
+  tasks:
+    - name: Install Rancher Desktop via Homebrew
+      community.general.homebrew_cask:
+        name: rancher
+        state: present
+
+    - name: Display manual configuration instructions
+      debug:
+        msg: |
+          Rancher Desktop installed !
+          
+          Please configure it manually before running setup-msl.yml :
+          
+          1. Open Rancher Desktop
+          2. Settings → Kubernetes       : disabled
+          3. Settings → Container Engine : dockerd
+          4. Settings → Configure PATH   : yes
+          5. Restart Rancher Desktop
+          
+          Then run : ansible-playbook ~/Desktop/msl/ansible/setup-msl.yml
