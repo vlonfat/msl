@@ -31,7 +31,7 @@ Mac
 
 ### 1. Clone project
 ```bash
-git clone <repo-url> ~/Desktop/msl
+git clone <repo-url> 
 ```
 
 ### 2. Install
