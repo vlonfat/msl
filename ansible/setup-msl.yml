@@ -59,7 +59,7 @@
         marker: "# {mark} MSL SSH CONFIG"
         create: yes
         block: |
-          Host wsl
+          Host msl
             HostName localhost
             Port 2222
             User dev
@@ -100,4 +100,4 @@
           MSL is ready !
           
           Run : mslssh
-          Or connect via VS Code Remote-SSH → wsl
+          Or connect via VS Code Remote-SSH → msl
