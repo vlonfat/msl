@@ -17,6 +17,11 @@
           Then run this playbook again.
       when: docker_check.rc != 0
 
+    - name: Install sshpass
+      community.general.homebrew:
+        name: sshpass
+        state: present
+
     - name: Create msl folder structure
       file:
         path: "{{ item }}"
@@ -54,7 +59,7 @@
         marker: "# {mark} MSL SSH CONFIG"
         create: yes
         block: |
-          Host msl
+          Host wsl
             HostName localhost
             Port 2222
             User dev
@@ -82,7 +87,12 @@
     - name: Fix SSH key
       shell: |
         ssh-keygen -R "[localhost]:2222"
-        ssh-copy-id -p 2222 -o StrictHostKeyChecking=no dev@localhost
+        sshpass -p "dev" ssh-copy-id -p 2222 -o StrictHostKeyChecking=no dev@localhost
+
+    - name: Remove sshpass
+      community.general.homebrew:
+        name: sshpass
+        state: absent
 
     - name: Done
       debug:
@@ -90,4 +100,4 @@
           MSL is ready !
           
           Run : mslssh
-          Or connect via VS Code Remote-SSH → msl
+          Or connect via VS Code Remote-SSH → wsl
