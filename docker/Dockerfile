@@ -15,6 +15,8 @@ RUN apt-get update && apt-get install -y \
 ENV SDKMAN_DIR=/opt/sdkman
 RUN curl -s "https://get.sdkman.io" | bash
 RUN echo 'sdkman_candidates_dir=/home/dev/.sdkman/candidates' >> /opt/sdkman/etc/config
+RUN rm -rf /opt/sdkman/candidates && ln -s /home/dev/.sdkman/candidates /opt/sdkman/candidates
+
 
 ENV PYENV_ROOT=/home/dev/.pyenv
 RUN curl https://pyenv.run | bash

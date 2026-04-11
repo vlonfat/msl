@@ -211,17 +211,12 @@ pyenv local 3.11.0   # use for this project
 ```bash
 pyenv uninstall x.x.x
 ```
----
 
-## Known limitations
-
-- `sdk uninstall <candidate>` does not work as expected because SDKMAN is installed 
-  in `/opt/sdkman` while candidates are stored in the mounted volume `~/.sdkman/candidates`.
-  Use `rm -rf` instead:
+**Remove sdk installation
 ```bash
-  # Instead of: sdk uninstall kotlin 2.3.20
-  rm -rf ~/.sdkman/candidates/kotlin
+sdk uninstall x
 ```
+---
 
 ## Data persistence
 
